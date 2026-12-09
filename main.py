@@ -23,7 +23,9 @@ high leverage). This rule topped that filter at 65/100
 
 Before emitting, the program re-checks its own output:
 length inside the 1-200 character gate, exactly one
-sentence-ending period at the end, no line breaks, and
+sentence-ending period at the end, no line breaks, exactly
+one colon separating the trap from the move, the word
+"seed" exactly twice (shuffle seed, then replay seed), and
 the load-bearing beats present in order -- the race under
 load first, then freeze time, shuffle with a seed, replay
 the failing seed, and the interleaving confessing last.
@@ -60,6 +62,15 @@ def check(text):
         raise SystemExit("rule must be one trimmed line")
     if text.count(".") != 1 or not text.endswith("."):
         raise SystemExit("rule must be exactly one sentence")
+    if text.count(":") != 1:
+        raise SystemExit("rule must have exactly one colon")
+    colon = text.index(":")
+    if not text.find("shuffle task order with a seed") < colon:
+        raise SystemExit("colon must follow the shuffle-seed trap setup")
+    if not colon < text.find("replay the failing seed"):
+        raise SystemExit("colon must precede the replay move")
+    if text.count("seed") != 2:
+        raise SystemExit("seed must appear exactly twice")
     cursor = -1
     for beat in BEATS:
         found = text.find(beat)
